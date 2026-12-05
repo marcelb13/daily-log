@@ -17,7 +17,7 @@
 :root{
   --bg:#f4f5f7; --card:#ffffff; --card2:#fafafb; --fg:#16181c; --fg2:#5c6270; --line:#dfe2e8;
   --accent:#1f7a68; --accent-fg:#ffffff;
-  --essen:#1f7a68; --stuhl:#8a5a2b; --tag:#3f5aa6;
+  --essen:#1f7a68; --stuhl:#8a5a2b; --tag:#3f5aa6; --bauch:#8c4f9e;
   --warn:#8a5a00; --warnbg:#fff6e0; --danger:#a32020;
   --chipbg:#eef0f4; --chipsel:#1f7a68; --r:14px;
   --safeb:env(safe-area-inset-bottom,0px);
@@ -26,7 +26,7 @@
   :root{
     --bg:#16181c; --card:#22252b; --card2:#1c1f24; --fg:#eceef2; --fg2:#a0a6b2; --line:#33373f;
     --accent:#3fb39a; --accent-fg:#0d1b18;
-    --essen:#3fb39a; --stuhl:#c8935a; --tag:#8aa0e0;
+    --essen:#3fb39a; --stuhl:#c8935a; --tag:#8aa0e0; --bauch:#c08ad6;
     --warn:#ffcf70; --warnbg:#3a2f12; --danger:#ff7b7b;
     --chipbg:#2d3138; --chipsel:#3fb39a;
   }
@@ -90,6 +90,9 @@ main{padding:14px 14px 28px;max-width:640px;margin:0 auto}
 .big .tx span{display:block;font-size:13.5px;color:var(--fg2);margin-top:1px}
 .big .ar{color:var(--fg2);font-size:22px}
 .ic-essen{background:var(--essen)} .ic-stuhl{background:var(--stuhl)} .ic-tag{background:var(--tag)}
+.ic-bauch{background:var(--bauch)}
+.banner.info{background:var(--card);color:var(--fg);border-color:var(--accent)}
+.banner.info b{color:var(--accent)}
 
 .daynav{display:flex;align-items:center;gap:8px;margin:22px 0 10px}
 .daynav h2{font-size:15px;font-weight:650;flex:1;text-align:center}
@@ -214,10 +217,11 @@ details .in{padding:0 14px 14px}
   <!-- Startscreen -->
   <section class="view on" id="v-home">
     <div class="banner hidden" id="updateBanner"></div>
+    <div class="banner info hidden" id="dinnerBanner"></div>
     <div class="banner hidden" id="backupBanner"></div>
     <button class="big" data-go="essen">
       <div class="ic ic-essen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 3v8a2 2 0 0 0 4 0V3M7 11v10"/><path d="M17 3c2 1.5 2.5 3.5 2 6-.3 1.5-1 2-2 2s-1.7-.5-2-2c-.5-2.5 0-4.5 2-6z"/><path d="M17 11v10"/></svg></div>
-      <div class="tx"><b>Essen</b><span>Mahlzeit, Getränke, Zubereitung</span></div>
+      <div class="tx"><b>Essen</b><span>Mahlzeit, Getränke, Supplemente</span></div>
       <div class="ar">›</div>
     </button>
     <button class="big" data-go="stuhl">
@@ -225,9 +229,14 @@ details .in{padding:0 14px 14px}
       <div class="tx"><b>Stuhl</b><span>Stuhlgang oder Bedürfnis ohne Erfolg</span></div>
       <div class="ar">›</div>
     </button>
+    <button class="big" data-go="symptom">
+      <div class="ic ic-bauch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M7.5 10.5c1-1 1.8-1 2.8 0s1.8 1 2.8 0 1.8-1 2.8 0"/><path d="M7.5 14.5c1-1 1.8-1 2.8 0s1.8 1 2.8 0 1.8-1 2.8 0"/></svg></div>
+      <div class="tx"><b>Bauchgefühl</b><span>Blähungen, Rumoren, Schmerz — jetzt gerade</span></div>
+      <div class="ar">›</div>
+    </button>
     <button class="big" data-go="tag">
       <div class="ic ic-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M8 3v3M16 3v3M3.5 10h17M8 14h3M8 17.5h6"/></svg></div>
-      <div class="tx"><b>Tagesabschluss</b><span>Befinden, Schlaf, Besonderes</span></div>
+      <div class="tx"><b>Tagesabschluss</b><span>Befinden in fünf Taps</span></div>
       <div class="ar">›</div>
     </button>
 
@@ -248,6 +257,7 @@ details .in{padding:0 14px 14px}
   <!-- Formulare -->
   <section class="view" id="v-essen"><div id="f-essen"></div></section>
   <section class="view" id="v-stuhl"><div id="f-stuhl"></div></section>
+  <section class="view" id="v-symptom"><div id="f-symptom"></div></section>
   <section class="view" id="v-tag"><div id="f-tag"></div></section>
   <section class="view" id="v-export"><div id="f-export"></div></section>
   <section class="view" id="v-chips"><div id="f-chips"></div></section>
@@ -273,10 +283,10 @@ details .in{padding:0 14px 14px}
    gleich, siehst du auf dem iPhone ewig die alte Fassung.
    Kontrolle danach: Info → Offline-Cache zeigt dieselbe Nummer, keine Warnung.
    =========================================================================== */
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.5.0';
 const DB_NAME = 'verdauungstagebuch';
-const DB_VERSION = 1;
-const STORES = ['essen','stuhl','tag','meta'];
+const DB_VERSION = 2;
+const STORES = ['essen','stuhl','symptom','tag','meta'];
 
 /* ---- Skalen (immer ordinal 0–3) ---- */
 const SC = {
@@ -285,7 +295,8 @@ const SC = {
   geruch:     ['normal','leicht','stark','extrem'],
   energie:    ['sehr tief','tief','gut','sehr gut'],
   stress:     ['keiner','leicht','mittel','stark'],
-  schlafqual: ['schlecht','mässig','gut','sehr gut']
+  schlafqual: ['schlecht','mässig','gut','sehr gut'],
+  rumoren:    ['ruhig','leicht','deutlich','laut']
 };
 
 const MAHLZEIT = ['Frühstück','Zwischenverpflegung','Mittagessen','Zvieri','Abendessen','Spätmahlzeit','Nur Getränk'];
@@ -409,6 +420,9 @@ function db(){
       if(!d.objectStoreNames.contains('stuhl')){
         const s = d.createObjectStore('stuhl',{keyPath:'id'}); s.createIndex('datum','datum');
       }
+      if(!d.objectStoreNames.contains('symptom')){          // ab v1.5.0
+        const s = d.createObjectStore('symptom',{keyPath:'id'}); s.createIndex('datum','datum');
+      }
       if(!d.objectStoreNames.contains('tag')) d.createObjectStore('tag',{keyPath:'datum'});
       if(!d.objectStoreNames.contains('meta')) d.createObjectStore('meta',{keyPath:'k'});
     };
@@ -463,8 +477,8 @@ let renderedToday = null;
 /* ============================================================
    Teil 2: Navigation, Startscreen, UI-Bausteine
    ============================================================ */
-const VIEWS = ['home','essen','stuhl','tag','export','chips','info'];
-const TITLES = {essen:'Essen', stuhl:'Stuhl', tag:'Tagesabschluss', export:'Export & Backup', chips:'Chips verwalten', info:'Info & Legende'};
+const VIEWS = ['home','essen','stuhl','symptom','tag','export','chips','info'];
+const TITLES = {essen:'Essen', stuhl:'Stuhl', symptom:'Bauchgefühl', tag:'Tagesabschluss', export:'Export & Backup', chips:'Chips verwalten', info:'Info & Legende'};
 
 function setView(v){
   VIEWS.forEach(x => $('#v-'+x).classList.toggle('on', x===v));
@@ -483,6 +497,7 @@ function nav(v, opts){
   if(v!=='home'){ viewStack.push('home'); history.pushState({v:v},'',location.hash||''); }
   if(v==='essen') openEssen(opts.rec);
   else if(v==='stuhl') openStuhl(opts.rec);
+  else if(v==='symptom') openSymptom(opts.rec);
   else if(v==='tag') openTag(opts.datum);
   else if(v==='export') openExport();
   else if(v==='chips') openChips();
@@ -585,14 +600,19 @@ function boolRow(label, field){
   r.appendChild(seg);
   return r;
 }
-function textField(label, field, ph, rows){
+/* Notiz, die eingeklappt startet — wird fast nie gebraucht, soll aber da sein */
+function noteField(label, field, ph){
   const f = el('div',{class:'fld'});
-  f.appendChild(el('label',{text:label}));
-  /* ID pro Formular eindeutig — alle Views liegen gleichzeitig im DOM */
-  const t = el('textarea',{id:'tf-'+curType+'-'+field, placeholder:ph||'', rows:rows||3});
+  const btn = el('button',{type:'button',class:'btn',text:'+ '+label});
+  const wrap = el('div',{});
+  wrap.appendChild(el('label',{text:label}));
+  const t = el('textarea',{id:'tf-'+curType+'-'+field, placeholder:ph||'', rows:3});
   t.value = cur[field]||'';
   t.oninput = ()=>{ cur[field]=t.value; };
-  f.appendChild(t);
+  wrap.appendChild(t);
+  if((cur[field]||'').trim()) btn.classList.add('hidden'); else wrap.classList.add('hidden');
+  btn.onclick = ()=>{ btn.classList.add('hidden'); wrap.classList.remove('hidden'); t.focus(); };
+  f.appendChild(btn); f.appendChild(wrap);
   return f;
 }
 /* Zeitfeld mit "Jetzt" */
@@ -667,7 +687,8 @@ async function renderHome(){
   $('#dTitle').textContent = prettyDay(viewDay);
   $('#dNext').disabled = daysBetween(viewDay, dateKey(new Date())) <= 0;
 
-  const [essen, stuhl, tag] = await Promise.all([dbAll('essen'), dbAll('stuhl'), dbGet('tag',viewDay)]);
+  const [essen, stuhl, symptom, tag] = await Promise.all(
+    [dbAll('essen'), dbAll('stuhl'), dbAll('symptom'), dbGet('tag',viewDay)]);
   const list = $('#entryList'); list.innerHTML = '';
   const rows = [];
   essen.filter(r=>r.datum===viewDay).forEach(r=>{
@@ -691,6 +712,15 @@ async function renderHome(){
       title: bed ? 'Bedürfnis · kein Stuhlgang' : 'Stuhl · Bristol '+(r.bristol||'–'),
       sub:extra.join(' · '), type:'stuhl', rec:r});
   });
+  symptom.filter(r=>r.datum===viewDay).forEach(r=>{
+    const teile=[];
+    if(r.blaehungen!=null) teile.push('Blähungen '+r.blaehungen);
+    if(r.rumoren!=null) teile.push('Rumoren '+r.rumoren);
+    if(r.schmerz!=null) teile.push('Schmerz '+r.schmerz);
+    if(r.notiz) teile.push(r.notiz);
+    rows.push({t:isoTime(r.ts), sort:r.ts, col:'var(--bauch)', title:'Bauchgefühl',
+      sub:teile.join(' · '), type:'symptom', rec:r});
+  });
   rows.sort((a,b)=> a.sort<b.sort?-1:1);
 
   if(tag){
@@ -711,7 +741,20 @@ async function renderHome(){
     b.onclick = ()=>{ if(r.type==='tag') nav('tag',{datum:r.rec.datum}); else nav(r.type,{rec:r.rec}); };
     list.appendChild(b);
   });
-  renderBackupBanner(essen.length+stuhl.length);
+  renderBackupBanner(essen.length+stuhl.length+symptom.length);
+  renderDinnerHint(essen);
+}
+/* Das Abendessen ist für den Stuhlgang am Morgen danach die entscheidende Mahlzeit */
+function renderDinnerHint(essen){
+  const b = $('#dinnerBanner'), jetzt = new Date(), heute = dateKey(jetzt);
+  const hatAbend = essen.some(r => r.datum===heute && isoTime(r.ts) >= '16:00');
+  if(viewDay !== heute || jetzt.getHours() < 19 || hatAbend){ b.classList.add('hidden'); return; }
+  b.innerHTML = '';
+  b.appendChild(el('div',{},'<b>Abendessen fehlt noch.</b> Es ist die wichtigste Mahlzeit für den Stuhlgang von morgen früh.'));
+  const go = el('button',{type:'button',text:'Jetzt erfassen'});
+  go.onclick = ()=>nav('essen');
+  b.appendChild(go);
+  b.classList.remove('hidden');
 }
 async function renderBackupBanner(count){
   const b = $('#backupBanner');
@@ -742,7 +785,7 @@ async function openEssen(rec){
   const now = neuerZeitpunkt();
   cur = rec ? JSON.parse(JSON.stringify(rec)) : {
     id:uid(), ts:toISO(now), datum:dateKey(now), typ:'', items:[], getraenke:[], medikamente:[],
-    zubereitung:[], kaffee:false, alkohol:false, suessstoffe:false, notiz:'',
+    zubereitung:[], kaffee:false, alkohol:false, suessstoffe:false, auswaerts:false, notiz:'',
     created:toISO(now), updated:toISO(now)
   };
   ['items','getraenke','medikamente','zubereitung'].forEach(k=>{ if(!Array.isArray(cur[k])) cur[k]=[]; });
@@ -895,8 +938,6 @@ async function openEssen(rec){
   gWrap.appendChild(own);
   root.appendChild(gWrap);
 
-  root.appendChild(chipsField('Zubereitung', 'zubereitung', ZUBEREITUNG, true));
-
   /* Getränke */
   const dWrap = el('div',{class:'fld'});
   dWrap.appendChild(el('label',{text:'Getränke'}));
@@ -942,10 +983,10 @@ async function openEssen(rec){
   fl.appendChild(el('label',{text:'Flags'}));
   fl.appendChild(boolRow('Kaffee','kaffee'));
   fl.appendChild(boolRow('Alkohol','alkohol'));
-  fl.appendChild(boolRow('Süssstoffe','suessstoffe'));
+  fl.appendChild(boolRow('Auswärts / nicht selbst gekocht','auswaerts'));
   root.appendChild(fl);
 
-  root.appendChild(textField('Freitext','notiz','Portionsgrösse, Marke, Details, wie gegessen …'));
+  root.appendChild(noteField('Notiz','notiz','Portionsgrösse, Marke, Details'));
   root.appendChild(saveBar(saveEssen, rec ? ()=>delRec('essen',cur.id) : null));
 }
 function guessMahlzeit(d){
@@ -1024,7 +1065,7 @@ async function openStuhl(rec){
   root.appendChild(scaleField('Schmerz nachher','schmerz_nachher',SC.standard));
   root.appendChild(fFarbe);
   root.appendChild(b);
-  root.appendChild(textField('Freitext','notiz','Auffälligkeiten, Zusammenhang mit Mahlzeit …'));
+  root.appendChild(noteField('Notiz','notiz','Auffälligkeiten, Zusammenhang mit einer Mahlzeit'));
   root.appendChild(saveBar(saveStuhl, rec ? ()=>delRec('stuhl',cur.id) : null));
 
   function updArt(){
@@ -1049,6 +1090,43 @@ async function saveStuhl(){
   cur.updated = toISO(new Date());
   await dbPut('stuhl', cur);
   toast(cur.art==='beduerfnis' ? 'Bedürfnis ohne Stuhlgang gespeichert' : 'Stuhl gespeichert');
+  viewDay = cur.datum; backOrHome();
+}
+
+/* ---------- Bauchgefühl: akutes Symptom mit Zeitstempel ---------- */
+async function openSymptom(rec){
+  curType = 'symptom';
+  const now = neuerZeitpunkt();
+  cur = rec ? JSON.parse(JSON.stringify(rec)) : {
+    id:uid(), ts:toISO(now), datum:dateKey(now),
+    blaehungen:null, rumoren:null, schmerz:null, notiz:'',
+    created:toISO(now), updated:toISO(now)
+  };
+  const d = rec ? fromLocalInput(cur.ts.slice(0,16)) : now;
+
+  const root = $('#f-symptom'); root.innerHTML = '';
+  const kopf = formHead(rec?'Bauchgefühl bearbeiten':'Bauchgefühl', tagHinweis(cur.datum)
+    || 'Wie es sich gerade anfühlt — unabhängig vom Stuhlgang.');
+  root.appendChild(kopf);
+  root.appendChild(timeField('Zeitpunkt', d, nd=>{
+    cur.ts = toISO(nd); cur.datum = dateKey(nd);
+    kopf._hint.textContent = tagHinweis(cur.datum) || 'Wie es sich gerade anfühlt — unabhängig vom Stuhlgang.';
+  }));
+  root.appendChild(scaleField('Blähungsgefühl','blaehungen',SC.standard));
+  root.appendChild(scaleField('Rumoren im Bauch','rumoren',SC.rumoren));
+  root.appendChild(scaleField('Bauchschmerz','schmerz',SC.standard));
+  root.appendChild(noteField('Notiz','notiz','Wo, wie lange, wonach — falls du es weisst'));
+  root.appendChild(saveBar(saveSymptom, rec ? ()=>delRec('symptom',cur.id) : null));
+}
+async function saveSymptom(){
+  const iv = $('#tsInput-symptom');
+  if(iv && iv.value){ const d = fromLocalInput(iv.value); cur.ts = toISO(d); cur.datum = dateKey(d); }
+  if(cur.blaehungen==null && cur.rumoren==null && cur.schmerz==null && !(cur.notiz||'').trim()){
+    toast('Mindestens einen Wert antippen'); return;
+  }
+  cur.updated = toISO(new Date());
+  await dbPut('symptom', cur);
+  toast('Bauchgefühl gespeichert');
   viewDay = cur.datum; backOrHome();
 }
 
@@ -1084,22 +1162,9 @@ async function openTag(datum){
   root.appendChild(scaleField('Energie','energie',SC.energie));
   root.appendChild(scaleField('Stress','stress',SC.stress));
 
-  const sl = el('div',{class:'fld'});
-  sl.appendChild(el('label',{text:'Schlaf letzte Nacht'}));
-  const sr = el('div',{class:'row'});
-  const zb = el('input',{type:'time',id:'zbT',step:'300'}); zb.value = cur._zubett_t;
-  const af = el('input',{type:'time',id:'afT',step:'300'}); af.value = cur._auf_t;
-  const dur = el('div',{class:'hint',id:'durTxt'});
-  function upd(){
-    cur._zubett_t = zb.value; cur._auf_t = af.value;
-    const m = sleepMinutes(cur.datum, zb.value, af.value);
-    dur.textContent = m==null ? 'Zubettgehen · Aufstehen' : 'Schlafdauer: '+Math.floor(m/60)+' h '+pad(m%60)+' min';
-  }
-  zb.onchange = upd; af.onchange = upd;
-  sr.appendChild(zb); sr.appendChild(el('div',{style:'color:var(--fg2)',text:'→'})); sr.appendChild(af);
-  sl.appendChild(sr); sl.appendChild(dur); upd();
-  root.appendChild(sl);
-  root.appendChild(scaleField('Schlafqualität','schlaf_qualitaet',SC.schlafqual));
+  root.appendChild(scaleField('Schlafqualität letzte Nacht','schlaf_qualitaet',SC.schlafqual));
+  root.appendChild(el('div',{class:'hint',style:'margin:-12px 0 20px',
+    text:'Die Schlafzeiten kommen am Schluss aus Garmin — hier nur die gefühlte Qualität.'}));
 
   root.appendChild(chipsFieldPlus('Medikamente & Supplemente','medikamente','medikamente','z.B. Vitamin B12'));
   root.appendChild(chipsFieldPlus('Sport & Bewegung','sport','sport','z.B. Klettern'));
@@ -1107,8 +1172,7 @@ async function openTag(datum){
   rb.appendChild(el('label',{text:'Besonderes'}));
   rb.appendChild(boolRow('Reise / auswärts geschlafen','reise'));
   root.appendChild(rb);
-  root.appendChild(textField('Besonderes (Details)','besonderes','Dosierungen, Reiseziel, Krankheit, Zyklus …',2));
-  root.appendChild(textField('Notiz','notiz','Freitext zum Tag'));
+  root.appendChild(noteField('Besonderes','besonderes','Dosierungen, Reiseziel, Krankheit, Zyklus …'));
   root.appendChild(saveBar(saveTag, ex ? ()=>delRec('tag',cur.datum) : null));
 }
 /* Zubettgehen ab 12:00 = Vorabend des Tagesdatums */
@@ -1228,6 +1292,7 @@ function openChips(){
 const CODEBOOK = {
   hinweis:'Alle Skalen sind ordinal 0–3. Zeitstempel sind ISO 8601 mit lokalem Offset. Leere Zelle = nicht erfasst. Booleans: 1 = ja, 0 = nein.',
   skalen:{
+    rumoren:SC.rumoren,
     blaehungen:SC.standard, bauchschmerz:SC.standard, schmerz_vorher:SC.standard, schmerz_nachher:SC.standard,
     dringlichkeit:SC.dringlich, geruch:SC.geruch, energie:SC.energie, stress:SC.stress, schlaf_qualitaet:SC.schlafqual
   },
@@ -1236,7 +1301,8 @@ const CODEBOOK = {
   energie_richtung:'Achtung: bei energie und schlaf_qualitaet bedeutet 3 = gut, bei allen Symptom-Skalen 3 = stark.'
 };
 const CSV_COLS = {
-  essen:['id','ts','datum','zeit','typ','items','getraenke','medikamente','zubereitung','kaffee','alkohol','suessstoffe','notiz','erfasst_am','geaendert_am'],
+  essen:['id','ts','datum','zeit','typ','items','getraenke','medikamente','auswaerts','kaffee','alkohol','zubereitung','suessstoffe','notiz','erfasst_am','geaendert_am'],
+  symptom:['id','ts','datum','zeit','blaehungen','rumoren','schmerz','notiz','erfasst_am','geaendert_am'],
   stuhl:['id','ts','datum','zeit','art','bristol','dringlichkeit','geruch','schmerz_vorher','schmerz_nachher','farbe','schwimmt','unverdaute_reste','schleim','blut','notiz','erfasst_am','geaendert_am'],
   tag:['datum','blaehungen','bauchschmerz','energie','stress','schlaf_zubett','schlaf_auf','schlaf_dauer_min','schlaf_qualitaet','medikamente','sport','reise','besonderes','notiz','erfasst_am','geaendert_am']
 };
@@ -1255,7 +1321,10 @@ function buildCSV(kind, rows, sep){
     let o;
     if(kind==='essen') o = {id:r.id, ts:r.ts, datum:r.datum, zeit:isoTime(r.ts), typ:r.typ,
       items:r.items, getraenke:r.getraenke, medikamente:r.medikamente, zubereitung:r.zubereitung,
-      kaffee:B(r.kaffee), alkohol:B(r.alkohol), suessstoffe:B(r.suessstoffe),
+      auswaerts:B(r.auswaerts), kaffee:B(r.kaffee), alkohol:B(r.alkohol), suessstoffe:B(r.suessstoffe),
+      notiz:r.notiz, erfasst_am:r.created, geaendert_am:r.updated};
+    else if(kind==='symptom') o = {id:r.id, ts:r.ts, datum:r.datum, zeit:isoTime(r.ts),
+      blaehungen:r.blaehungen, rumoren:r.rumoren, schmerz:r.schmerz,
       notiz:r.notiz, erfasst_am:r.created, geaendert_am:r.updated};
     else if(kind==='stuhl') o = {id:r.id, ts:r.ts, datum:r.datum, zeit:isoTime(r.ts),
       art:(r.art||'stuhlgang'), bristol:r.bristol,
@@ -1277,11 +1346,12 @@ function exFiles(which){
   const f = [];
   if(which==='all' || which==='essen') f.push({name:'verdauung_essen_'+stamp+'.csv', type:'text/csv', data:buildCSV('essen',EX.essen,sep)});
   if(which==='all' || which==='stuhl') f.push({name:'verdauung_stuhl_'+stamp+'.csv', type:'text/csv', data:buildCSV('stuhl',EX.stuhl,sep)});
+  if(which==='all' || which==='symptom') f.push({name:'verdauung_bauchgefuehl_'+stamp+'.csv', type:'text/csv', data:buildCSV('symptom',EX.symptom,sep)});
   if(which==='all' || which==='tag')   f.push({name:'verdauung_tag_'+stamp+'.csv',   type:'text/csv', data:buildCSV('tag',EX.tag,sep)});
   if(which==='all' || which==='json')  f.push({name:'verdauung_backup_'+stamp+'.json', type:'application/json', data:JSON.stringify({
       app:'verdauungstagebuch', version:APP_VERSION, exportiert:toISO(new Date()),
       codebook:CODEBOOK, chips:CHIPS, settings:SETTINGS,
-      essen:EX.essen, stuhl:EX.stuhl, tag:EX.tag
+      essen:EX.essen, stuhl:EX.stuhl, symptom:EX.symptom, tag:EX.tag
     }, null, 1)});
   return f;
 }
@@ -1315,9 +1385,11 @@ async function openExport(){
   const root = $('#f-export'); root.innerHTML = '';
   root.appendChild(formHead('Export & Backup','Über das Share Sheet an Mail, Files, WhatsApp …'));
   root.appendChild(el('div',{class:'empty',text:'Daten werden geladen …'}));
-  const [essen, stuhl, tag] = await Promise.all([dbAll('essen'), dbAll('stuhl'), dbAll('tag')]);
-  essen.sort((a,b)=>a.ts<b.ts?-1:1); stuhl.sort((a,b)=>a.ts<b.ts?-1:1); tag.sort((a,b)=>a.datum<b.datum?-1:1);
-  EX = {essen:essen, stuhl:stuhl, tag:tag};
+  const [essen, stuhl, symptom, tag] = await Promise.all(
+    [dbAll('essen'), dbAll('stuhl'), dbAll('symptom'), dbAll('tag')]);
+  essen.sort((a,b)=>a.ts<b.ts?-1:1); stuhl.sort((a,b)=>a.ts<b.ts?-1:1);
+  symptom.sort((a,b)=>a.ts<b.ts?-1:1); tag.sort((a,b)=>a.datum<b.datum?-1:1);
+  EX = {essen:essen, stuhl:stuhl, symptom:symptom, tag:tag};
   const last = await metaGet('lastBackup', null);
 
   root.innerHTML = '';
@@ -1326,9 +1398,11 @@ async function openExport(){
   const st = el('div',{class:'card'});
   st.appendChild(el('h3',{text:'Datenbestand'}));
   const days = {};
-  essen.forEach(r=>days[r.datum]=1); stuhl.forEach(r=>days[r.datum]=1); tag.forEach(r=>days[r.datum]=1);
+  essen.forEach(r=>days[r.datum]=1); stuhl.forEach(r=>days[r.datum]=1);
+  symptom.forEach(r=>days[r.datum]=1); tag.forEach(r=>days[r.datum]=1);
   const dk = Object.keys(days).sort();
-  [['Essen', essen.length+' Einträge'],['Stuhl', stuhl.length+' Einträge'],['Tagesabschluss', tag.length+' Tage'],
+  [['Essen', essen.length+' Einträge'],['Stuhl', stuhl.length+' Einträge'],
+   ['Bauchgefühl', symptom.length+' Einträge'],['Tagesabschluss', tag.length+' Tage'],
    ['Erfasste Tage', dk.length ? dk.length+' ('+prettyDay(dk[0]).split('· ').pop()+' – '+prettyDay(dk[dk.length-1]).split('· ').pop()+')' : '–']
   ].forEach(([k,v])=>{
     const r = el('div',{class:'kv'}); r.appendChild(el('div',{text:k})); r.appendChild(el('span',{text:v})); st.appendChild(r);
@@ -1338,10 +1412,10 @@ async function openExport(){
   bk.appendChild(bkv); st.appendChild(bk);
   root.appendChild(st);
 
-  const a1 = el('button',{type:'button',class:'btn prim',text:'Alles teilen · 3 CSV + JSON'});
+  const a1 = el('button',{type:'button',class:'btn prim',text:'Alles teilen · 4 CSV + JSON'});
   a1.onclick = ()=>shareOrDownload('all', true);
   root.appendChild(a1);
-  [['essen','essen.csv'],['stuhl','stuhl.csv'],['tag','tag.csv']].forEach(([k,l])=>{
+  [['essen','essen.csv'],['stuhl','stuhl.csv'],['symptom','bauchgefuehl.csv'],['tag','tag.csv']].forEach(([k,l])=>{
     const b = el('button',{type:'button',class:'btn',text:l+' teilen'});
     b.onclick = ()=>shareOrDownload(k, false);
     root.appendChild(b);
@@ -1393,15 +1467,16 @@ function doImport(replace){
       const ok = await confirmBox('Unbekanntes Format','Die Datei stammt nicht aus dieser App. Trotzdem versuchen?','Versuchen',true);
       if(!ok) return;
     }
-    const ce = (d.essen||[]).length, cs = (d.stuhl||[]).length, ct = (d.tag||[]).length;
+    const ce = (d.essen||[]).length, cs = (d.stuhl||[]).length+(d.symptom||[]).length, ct = (d.tag||[]).length;
     const ok = await confirmBox(replace?'Alles ersetzen?':'Zusammenführen?',
       'Backup vom '+(d.exportiert?isoDate(d.exportiert):'?')+'\n'+ce+' Essen · '+cs+' Stuhl · '+ct+' Tage'+
       (replace?'\n\nAlle aktuellen Daten werden vorher gelöscht.':''), replace?'Ersetzen':'Importieren', replace);
     if(!ok) return;
     try{
-      if(replace){ await dbClear('essen'); await dbClear('stuhl'); await dbClear('tag'); }
+      if(replace){ await dbClear('essen'); await dbClear('stuhl'); await dbClear('symptom'); await dbClear('tag'); }
       await dbPutMany('essen', d.essen||[]);
       await dbPutMany('stuhl', d.stuhl||[]);
+      await dbPutMany('symptom', d.symptom||[]);
       await dbPutMany('tag', d.tag||[]);
       if(d.chips){
         if(replace) CHIPS = d.chips;
@@ -1427,7 +1502,8 @@ function doImport(replace){
 async function openInfo(){
   const root = $('#f-info'); root.innerHTML = '';
   root.appendChild(formHead('Info & Legende','Version '+APP_VERSION));
-  const [essen, stuhl, tag] = await Promise.all([dbAll('essen'), dbAll('stuhl'), dbAll('tag')]);
+  const [essen, stuhl, symptom, tag] = await Promise.all(
+    [dbAll('essen'), dbAll('stuhl'), dbAll('symptom'), dbAll('tag')]);
   const first = await metaGet('firstUse', null);
   let persisted = null;
   try{ if(navigator.storage && navigator.storage.persisted) persisted = await navigator.storage.persisted(); }catch(e){}
@@ -1437,7 +1513,7 @@ async function openInfo(){
   c1.appendChild(el('h3',{text:'Status'}));
   [['Version','v'+APP_VERSION],
    ['Offline-Cache', sw.state + (sw.cache ? ' · v'+sw.cache : '') +
-      (sw.cache && sw.cache !== APP_VERSION ? '  ⚠ Version weicht ab' : '')],['Einträge', (essen.length+stuhl.length)+' + '+tag.length+' Tage'],
+      (sw.cache && sw.cache !== APP_VERSION ? '  ⚠ Version weicht ab' : '')],['Einträge', (essen.length+stuhl.length+symptom.length)+' + '+tag.length+' Tage'],
    ['Erste Nutzung', first ? isoDate(first) : '–'],
    ['Speicher dauerhaft', persisted===null?'unbekannt':(persisted?'ja':'nein (nicht kritisch)')],
    ['Zeitzone', Intl.DateTimeFormat().resolvedOptions().timeZone+' ('+offsetStr(new Date())+')']
@@ -1455,12 +1531,15 @@ async function openInfo(){
     ['Geruch', SC.geruch],
     ['Energie (3 = gut!)', SC.energie],
     ['Stress', SC.stress],
-    ['Schlafqualität (3 = gut!)', SC.schlafqual]
+    ['Schlafqualität (3 = gut!)', SC.schlafqual],
+    ['Rumoren im Bauch', SC.rumoren]
   ];
   rows.forEach(([k,v])=>{
     leg.appendChild(el('div',{},'<b>'+esc(k)+'</b>: '+v.map((x,i)=>i+' '+esc(x)).join(' · ')));
   });
   leg.appendChild(el('div',{style:'margin-top:8px'},'<b>Bristol</b>: '+BRISTOL.map(b=>b[0]+' '+esc(b[1])).join(' · ')));
+  leg.appendChild(el('div',{style:'margin-top:8px'},'<b>Bauchgefühl</b> (ab v1.5.0): eigener Eintrag mit Zeitstempel für akute Beschwerden, unabhängig vom Stuhlgang — Blähungsgefühl, Rumoren und Schmerz je 0–3. Exportiert als <b>bauchgefuehl.csv</b>.'));
+  leg.appendChild(el('div',{style:'margin-top:8px'},'<b>Nicht mehr erfasst ab v1.5.0</b>: Zubereitung, Süssstoffe und Schlafzeiten. Die Spalten bleiben im Export, bei neuen Einträgen sind sie leer.'));
   leg.appendChild(el('div',{style:'margin-top:8px'},'<b>Stuhl-Art</b>: <b>stuhlgang</b> = Gang mit Ergebnis · <b>beduerfnis</b> = Drang gespürt, aber kein Stuhl (vergeblicher Gang). Bei einem vergeblichen Gang bleiben Bristol, Geruch, Farbe und Beobachtungen leer.'));
   leg.appendChild(el('div',{style:'margin-top:8px'},'<b>Schlaf</b>: bezieht sich auf die Nacht vor dem Tagesdatum. Merge mit Garmin über <b>datum</b>.'));
   c2.appendChild(leg);
@@ -1481,9 +1560,9 @@ async function openInfo(){
   dz.onclick = async ()=>{
     const ok = await confirmBox('Wirklich alles löschen?','Alle Einträge werden unwiderruflich gelöscht. Vorher exportieren!','Alles löschen',true);
     if(!ok) return;
-    const ok2 = await confirmBox('Sicher?','Letzte Warnung: '+(essen.length+stuhl.length+tag.length)+' Datensätze werden gelöscht.','Ja, löschen',true);
+    const ok2 = await confirmBox('Sicher?','Letzte Warnung: '+(essen.length+stuhl.length+symptom.length+tag.length)+' Datensätze werden gelöscht.','Ja, löschen',true);
     if(!ok2) return;
-    await dbClear('essen'); await dbClear('stuhl'); await dbClear('tag');
+    await dbClear('essen'); await dbClear('stuhl'); await dbClear('symptom'); await dbClear('tag');
     toast('Alle Daten gelöscht'); goHome();
   };
   root.appendChild(dz);
